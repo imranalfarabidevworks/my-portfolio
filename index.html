@@ -1,0 +1,855 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Imran Al Farabi|Frontend Developer</title>
+    
+    <!-- --- SEO & META TAGS --- -->
+    <meta name="description" content="Portfolio of Imran Al Farabi - Certified Frontend Developer specializing in 3D Web Experiences, eCommerce, and Digital Solutions. Building digital realities with code.">
+    <meta name="keywords" content="Imran Al Farabi, Frontend Developer, Web Developer Bangladesh, Three.js Developer, React Developer, SEO Expert, Jamshoro, Hyderabad">
+    <meta name="author" content="Imran Al Farabi">
+    <!-- <link rel="canonical" href="https://zameerabbas.site"> -->
+    
+ <!-- Open Graph / Facebook / WhatsApp -->
+<!-- <meta property="og:type" content="website">
+<meta property="og:url" content="https://zameerabbas.site/"> -->
+<meta property="og:title" content="Imran Al Farabi | Digital Solutions Expert">
+<meta property="og:description" content="Expert in Frontend Development, WordPress, and SEO.">
+<meta property="og:image" content="./img/WhatsApp Image 2025-12-08 at 6.03.13 PM.jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+
+<!-- Twitter -->
+<meta property="twitter:card" content="summary_large_image">
+<meta property="twitter:url" content="https://zameerabbas.site/">
+<meta property="twitter:title" content="Zameer Abbas | Digital Solutions Expert">
+<meta property="twitter:description" content="Expert in Frontend Development, WordPress, and SEO.">
+<meta property="twitter:image" content="https://zameerabbas.site/assets/og-preview.jpg">
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;800&family=Space+Grotesk:wght@300;400;500;600;700&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dark: '#050511',
+                        primary: '#0f0c29',
+                        secondary: '#302b63',
+                        accent: '#ff00cc',
+                        cyan: '#00d4ff',
+                    },
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                        cyber: ['Syncopate', 'sans-serif'],
+                    },
+                    backgroundImage: {
+                        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* --- CORE STYLES --- */
+        body {
+            background-color: #050511;
+            color: #ffffff;
+            margin: 0;
+            overflow-x: hidden;
+            font-family: 'Outfit', sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        #webgl-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: -1;
+            pointer-events: none;
+            /* Make background slightly darker for tech contrast */
+            background: radial-gradient(circle at center, #0a0a20 0%, #000000 100%);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050511; }
+        ::-webkit-scrollbar-thumb { background: #ff00cc; border-radius: 10px; }
+
+        /* --- GLASSMORPHISM PRO --- */
+        .glass-panel {
+            background: rgba(10, 10, 26, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-top: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+        }
+
+        .glass-card {
+            background: linear-gradient(145deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.01) 100%);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: 0.5s;
+        }
+
+        .glass-card:hover::before { left: 100%; }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 0, 204, 0.4);
+            box-shadow: 0 10px 40px -10px rgba(255, 0, 204, 0.2);
+        }
+
+        /* --- TYPOGRAPHY EFFECTS --- */
+        .gradient-text {
+            background: linear-gradient(to right, #00d4ff, #ff00cc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .cyber-glitch {
+            position: relative;
+        }
+        
+        /* --- UTILS --- */
+        .glow-dot {
+            width: 8px; height: 8px;
+            background: #00d4ff;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #00d4ff, 0 0 20px #00d4ff;
+        }
+
+        /* --- LOADER --- */
+        #loader {
+            position: fixed; inset: 0;
+            background: #050511; z-index: 9999;
+            display: flex; justify-content: center; align-items: center;
+            flex-direction: column;
+        }
+        .loader-ring {
+            width: 50px; height: 50px;
+            border: 3px solid rgba(255,255,255,0.1);
+            border-top: 3px solid #ff00cc;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Floating Nav Dots */
+        .nav-dot {
+            width: 12px; height: 12px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 50%;
+            margin: 12px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        .nav-dot::after {
+            content: attr(data-label);
+            position: absolute; right: 25px; top: -4px;
+            color: #fff; font-size: 10px; font-weight: bold;
+            opacity: 0; transition: 0.3s;
+            white-space: nowrap; pointer-events: none;
+            background: rgba(0,0,0,0.8); padding: 2px 6px; rounded: 4px;
+        }
+        .nav-dot:hover::after { opacity: 1; }
+        .nav-dot.active {
+            background: #ff00cc; border-color: #ff00cc;
+            box-shadow: 0 0 15px #ff00cc;
+        }
+
+        /* Floating Buttons Animation */
+        .float-btn-enter {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        .float-btn-exit {
+            transform: translateY(100px);
+            opacity: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 3D Canvas -->
+    <canvas id="webgl-container"></canvas>
+
+    <!-- Loader -->
+    <div id="loader">
+        <div class="loader-ring mb-4"></div>
+        <div class="text-[#ff00cc] font-mono text-sm tracking-widest">INITIALIZING SYSTEM</div>
+    </div>
+
+    <!-- Floating Action Buttons -->
+    <div class="fixed bottom-6 right-6 z-40 flex flex-col gap-4 items-center">
+        <!-- Scroll To Top -->
+        <button id="scrollToTop" class="w-12 h-12 bg-[#ff00cc] rounded-full flex items-center justify-center text-white text-lg shadow-[0_0_20px_rgba(255,0,204,0.5)] transition-all duration-500 float-btn-exit hover:scale-110 hover:shadow-[0_0_30px_rgba(255,0,204,0.8)] border border-white/20">
+            <i class="fas fa-arrow-up"></i>
+        </button>
+
+        <!-- WhatsApp -->
+        <a href="https://wa.me/923022438876" target="_blank" class="w-14 h-14 bg-[#25D366] rounded-full flex items-center justify-center text-white text-3xl shadow-[0_0_20px_rgba(37,211,102,0.5)] hover:scale-110 transition-transform hover:shadow-[0_0_30px_rgba(37,211,102,0.8)] border border-white/20 animate-bounce-slow">
+            <i class="fab fa-whatsapp"></i>
+        </a>
+    </div>
+
+    <!-- Side Navigation -->
+    <div class="fixed right-6 top-1/2 transform -translate-y-1/2 z-50 hidden md:flex flex-col items-end">
+        <a href="#home" class="nav-dot active" data-label="HOME"></a>
+        <a href="#about" class="nav-dot" data-label="ABOUT"></a>
+        <a href="#skills" class="nav-dot" data-label="SKILLS"></a>
+        <a href="#services" class="nav-dot" data-label="SERVICES"></a>
+        <a href="#projects" class="nav-dot" data-label="PROJECTS"></a>
+        <a href="#contact" class="nav-dot" data-label="CONTACT"></a>
+    </div>
+
+    <!-- Header -->
+    <nav class="fixed top-0 left-0 w-full z-50 px-6 py-4 transition-all duration-300 glass-panel border-l-0 border-r-0 border-t-0" id="navbar">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <a href="#" class="text-2xl font-cyber font-bold tracking-tighter text-white">Farabi<span class="text-[#ff00cc]">/</span>DEV</a>
+            
+            <div class="hidden md:flex gap-8 items-center">
+                <a href="#home" class="text-xs font-bold tracking-widest hover:text-[#ff00cc] transition-colors">HOME</a>
+                <a href="#about" class="text-xs font-bold tracking-widest hover:text-[#ff00cc] transition-colors">ABOUT</a>
+                <a href="#projects" class="text-xs font-bold tracking-widest hover:text-[#ff00cc] transition-colors">WORK</a>
+                <a href="#contact" class="px-6 py-2 bg-gradient-to-r from-[#302b63] to-[#ff00cc] rounded-full text-xs font-bold tracking-widest hover:shadow-[0_0_20px_#ff00cc] transition-all">HIRE ME</a>
+            </div>
+
+            <!-- Mobile Toggle -->
+            <button id="mobile-toggle" class="md:hidden text-2xl text-white"><i class="fas fa-bars"></i></button>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="fixed inset-0 bg-[#050511] z-40 transform translate-x-full transition-transform duration-300 flex flex-col justify-center items-center gap-8">
+        <button id="close-menu" class="absolute top-6 right-6 text-2xl text-gray-400"><i class="fas fa-times"></i></button>
+        <a href="#home" class="text-2xl font-display font-bold mobile-link">HOME</a>
+        <a href="#about" class="text-2xl font-display font-bold mobile-link">ABOUT</a>
+        <a href="#projects" class="text-2xl font-display font-bold mobile-link">PROJECTS</a>
+        <a href="#contact" class="text-[#ff00cc] text-2xl font-display font-bold mobile-link">CONTACT</a>
+    </div>
+
+    <main class="relative z-10">
+
+        <!-- HERO -->
+        <section id="home" class="min-h-screen flex flex-col justify-center items-center text-center px-4 pt-20">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#00d4ff]/30 bg-[#00d4ff]/10 text-[#00d4ff] text-xs font-bold tracking-widest mb-8 animate-pulse">
+                <div class="glow-dot"></div> AVAILABLE FOR NEW PROJECTS
+            </div>
+            
+            <h1 class="text-5xl md:text-8xl font-display font-bold mb-6 leading-none">
+                BUILDING <br>
+                <span class="gradient-text">DIGITAL REALITIES</span>
+            </h1>
+            
+            <p class="text-gray-400 max-w-xl mx-auto mb-10 text-lg font-light">
+                I am <span class="text-white font-bold">Imran Al Farabi</span>. A creative Frontend Developer & Digital Specialist transforming complex ideas into immersive web experiences.
+            </p>
+
+            <div class="flex flex-wrap justify-center gap-4">
+                <a href="#projects" class="px-8 py-4 bg-white text-black font-bold rounded-full hover:scale-105 transition-transform flex items-center gap-2">
+                    VIEW MY WORK <i class="fas fa-arrow-right"></i>
+                </a>
+                <a href="#contact" class="px-8 py-4 border border-white/20 hover:bg-white/10 rounded-full font-bold backdrop-blur-sm transition-all">
+                    CONTACT ME
+                </a>
+            </div>
+
+            <div class="absolute bottom-10 flex flex-col items-center gap-2 opacity-50">
+                <span class="text-[10px] tracking-[0.3em]">SCROLL TO FLY</span>
+                <div class="w-[1px] h-16 bg-gradient-to-b from-[#ff00cc] to-transparent"></div>
+            </div>
+        </section>
+
+        <!-- ABOUT -->
+        <section id="about" class="py-24">
+            <div class="max-w-6xl mx-auto px-4 grid md:grid-cols-2 gap-16 items-center">
+                <div class="relative group">
+                    <div class="absolute inset-0 bg-gradient-to-tr from-[#00d4ff] to-[#ff00cc] rounded-2xl opacity-20 group-hover:opacity-40 blur-xl transition-all duration-500"></div>
+                    <div class="glass-panel p-2 rounded-2xl relative overflow-hidden transform group-hover:scale-[1.02] transition-transform duration-500">
+                        <img src="img/WhatsApp Image 2025-12-08 at 6.03.13 PM.jpeg" alt="Imran al farabi" class="w-full h-auto rounded-xl grayscale group-hover:grayscale-0 transition-all duration-500">
+                    </div>
+                </div>
+
+                <div>
+                    <h2 class="text-4xl md:text-5xl font-display font-bold mb-8">Architect of the <span class="text-[#ff00cc]">Web</span></h2>
+                    <p class="text-gray-300 text-lg mb-6 leading-relaxed">
+                        I bridge the gap between functional code and artistic design. As a <strong class="text-white">Certified Web Developer</strong> from Mehran University with a background in digital marketing and SEO, I don't just build websites—I build digital businesses.
+                    </p>
+                    
+                    <div class="grid grid-cols-2 gap-6 mt-8">
+                        <div class="p-4 glass-card rounded-xl border-l-4 border-l-[#00d4ff]">
+                            <h3 class="text-3xl font-bold text-white mb-1">20+</h3>
+                            <p class="text-xs text-gray-400 tracking-wider">PROJECTS COMPLETED</p>
+                        </div>
+                        <div class="p-4 glass-card rounded-xl border-l-4 border-l-[#ff00cc]">
+                            <h3 class="text-3xl font-bold text-white mb-1">100%</h3>
+                            <p class="text-xs text-gray-400 tracking-wider">CLIENT SATISFACTION</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TECH STACK (NEW) -->
+        <section id="skills" class="py-20">
+            <div class="max-w-7xl mx-auto px-4 text-center">
+                <h2 class="text-3xl font-display font-bold mb-12">My Arsenal</h2>
+                <div class="flex flex-wrap justify-center gap-6" id="tech-stack-container">
+                    <!-- Injected by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- SERVICES -->
+        <section id="services" class="py-24">
+            <div class="max-w-7xl mx-auto px-4">
+                <div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
+                    <div>
+                        <h2 class="text-4xl md:text-5xl font-display font-bold mb-4">Services</h2>
+                        <p class="text-gray-400">High-end solutions for ambitious brands.</p>
+                    </div>
+                    
+                    <div class="glass-panel p-1 rounded-full flex">
+                        <button class="currency-btn active px-6 py-2 rounded-full text-sm font-bold bg-[#ff00cc] text-white transition-all" data-currency="PKR">PKR</button>
+                        <button class="currency-btn px-6 py-2 rounded-full text-sm font-bold text-gray-400 hover:text-white transition-all" data-currency="USD">USD</button>
+                        <button class="currency-btn px-6 py-2 rounded-full text-sm font-bold text-gray-400 hover:text-white transition-all" data-currency="INR">INR</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="services-grid">
+                    <!-- Injected by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- PROJECTS -->
+        <section id="projects" class="py-24">
+            <div class="max-w-7xl mx-auto px-4">
+                <div class="text-center mb-16">
+                    <h2 class="text-4xl md:text-6xl font-display font-bold mb-8">Selected Works</h2>
+                    
+                    <div class="flex flex-wrap justify-center gap-3" id="project-filters">
+                        <button class="filter-btn active px-6 py-2 rounded-full border border-[#ff00cc] bg-[#ff00cc] text-white font-bold text-xs tracking-widest transition-all" data-filter="all">ALL</button>
+                        <button class="filter-btn px-6 py-2 rounded-full border border-gray-700 hover:border-white text-gray-300 font-bold text-xs tracking-widest transition-all" data-filter="website">WEBSITES</button>
+                        <button class="filter-btn px-6 py-2 rounded-full border border-gray-700 hover:border-white text-gray-300 font-bold text-xs tracking-widest transition-all" data-filter="web-app">APPS</button>
+                        <button class="filter-btn px-6 py-2 rounded-full border border-gray-700 hover:border-white text-gray-300 font-bold text-xs tracking-widest transition-all" data-filter="mobile-app">MOBILE</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8" id="projects-grid">
+                    <!-- Injected by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- CERTIFICATIONS -->
+        <section id="certs" class="py-20">
+            <div class="max-w-5xl mx-auto px-4">
+                <h2 class="text-3xl font-display font-bold mb-12 text-center">Qualifications</h2>
+                
+                <!-- Education Timeline -->
+                <div class="space-y-6 max-w-3xl mx-auto mb-16">
+                    <div class="glass-card p-6 rounded-xl border-l-4 border-l-[#ff00cc] flex justify-between items-center">
+                        <div>
+                            <h3 class="text-xl font-bold text-white">Bachelor of Science</h3>
+                            <p class="text-gray-400 text-sm">University of chittagong</p>
+                        </div>
+                        <span class="text-[#ff00cc] font-mono text-xs border border-[#ff00cc] px-2 py-1 rounded">2023-Present</span>
+                    </div>
+                    <div class="glass-card p-6 rounded-xl border-l-4 border-l-[#00d4ff] flex justify-between items-center">
+                        <div>
+                            <h3 class="text-xl font-bold text-white">Intermediate</h3>
+                            <p class="text-gray-400 text-sm">Govt: Boys Degree College, hathazari</p>
+                        </div>
+                        <span class="text-[#00d4ff] font-mono text-xs border border-[#00d4ff] px-2 py-1 rounded">2020-2022</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-3" id="certs-container">
+                    <!-- Injected -->
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT -->
+        <section id="contact" class="py-24 relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-radial from-[#ff00cc]/10 to-transparent opacity-50"></div>
+            
+            <div class="max-w-3xl mx-auto px-4 text-center relative z-10">
+                <h2 class="text-5xl md:text-7xl font-display font-bold mb-6">Let's Talk.</h2>
+                <p class="text-xl text-gray-400 mb-12">Have an idea? Let's build the next big thing together.</p>
+
+                <div class="glass-panel p-8 md:p-12 rounded-3xl">
+    <form class='space-y-4' method='POST' name='contact'>
+        
+        <input type="hidden" name="form-name" value="contact" />
+        
+        <div class="hidden">
+            <label>Don’t fill this out if you’re human: <input name="bot-field" /></label>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-4">
+            <input type="text" name="name" placeholder="Name" required class="w-full bg-black/30 border border-gray-700 rounded-lg p-4 text-white focus:border-[#ff00cc] focus:outline-none transition-colors">
+            <input type="email" name="email" placeholder="Email" required class="w-full bg-black/30 border border-gray-700 rounded-lg p-4 text-white focus:border-[#ff00cc] focus:outline-none transition-colors">
+        </div>
+        
+        <textarea name="message" rows="5" placeholder="Tell me about your project..." required class="w-full bg-black/30 border border-gray-700 rounded-lg p-4 text-white focus:border-[#ff00cc] focus:outline-none transition-colors"></textarea>
+        
+        <button type="submit" class="w-full bg-white text-black font-bold py-4 rounded-lg hover:bg-[#ff00cc] hover:text-white transition-all transform hover:-translate-y-1">
+            SEND MESSAGE
+        </button>
+    </form>
+</div>
+
+                <div class="flex justify-center gap-8 mt-12">
+                    <a href="https://wa.me/923022438876" class="text-3xl text-gray-500 hover:text-[#25D366] transition-transform hover:scale-110"><i class="fab fa-whatsapp"></i></a>
+                    <a href="https://github.com/zamir910" class="text-3xl text-gray-500 hover:text-white transition-transform hover:scale-110"><i class="fab fa-github"></i></a>
+                    <a href="https://pk.linkedin.com/in/zamir-ahmed-sodhar-4bb59619a" class="text-3xl text-gray-500 hover:text-[#0077b5] transition-transform hover:scale-110"><i class="fab fa-linkedin"></i></a>
+                </div>
+            </div>
+        </section>
+
+        <footer class="py-8 text-center text-blue-600 text-xs tracking-widest border-t border-white/5">
+            <p>&copy; <span id="year"></span> IMRAN AL FARABI. ALL RIGHTS RESERVED.</p>
+        </footer>
+
+    </main>
+
+    <!-- Modal -->
+    <div id="service-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-black/90 backdrop-blur-md opacity-0 transition-opacity duration-300">
+        <div class="bg-[#0f0c29] border border-gray-700 rounded-2xl max-w-md w-full p-8 transform scale-95 transition-transform duration-300 relative shadow-[0_0_50px_rgba(255,0,204,0.2)]" id="modal-content">
+            <button id="modal-close" class="absolute top-4 right-4 text-gray-400 hover:text-white"><i class="fas fa-times text-xl"></i></button>
+            <h3 id="modal-title" class="text-2xl font-bold text-white mb-2 font-display"></h3>
+            <p id="modal-desc" class="text-gray-400 mb-6 text-sm leading-relaxed"></p>
+            
+            <div class="bg-black/30 p-4 rounded-lg mb-6 border border-white/5">
+                <p class="text-xs text-[#00d4ff] uppercase tracking-widest mb-1">Estimated Investment</p>
+                <p id="modal-price" class="text-3xl font-bold text-white"></p>
+            </div>
+            
+            <a id="modal-whatsapp" href="#" target="_blank" class="block w-full bg-[#25D366] text-white py-3 rounded-lg font-bold text-center hover:bg-[#1faa50] transition-colors shadow-lg">
+                <i class="fab fa-whatsapp mr-2"></i> ORDER NOW via WhatsApp
+            </a>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // --- DATA ---
+        const servicesData = [
+            { id: 'frontend', icon: 'fa-code', title: 'Frontend Web Development', desc: 'Responsive, pixel-perfect interfaces using React, Tailwind, and Three.js.', pkrMin: 25000, pkrMax: 40000, discount: 25 },
+            { id: 'wordpress', icon: 'fab fa-wordpress-simple', title: 'WordPress', desc: 'Custom themes, plugins, and scalable CMS solutions for businesses.', pkrMin: 20000, pkrMax: 35000, discount: 30 },
+            { id: 'seo', icon: 'fa-chart-line', title: 'Search Engine Optimization (SEO)', desc: 'Boost visibility and drive organic traffic to your business.', pkrMin: 3500, discount: 15 },
+            { id: 'graphic', icon: 'fa-palette', title: 'Graphic Design', desc: 'Logos, branding, and social media visuals that pop.', pkrMin: 500, pkrMax: 2500, discount: 50 },
+            { id: 'social', icon: 'fa-share-alt', title: 'Social Media Management', desc: 'Content strategy and engagement to grow your online brand.', pkrMin: 12000, pkrMax: 25000, period: '/mo', discount: 20 },
+            { id: 'cv', icon: 'fa-file-alt', title: 'Document Writing', desc: 'ATS-optimized resumes, CVs and Cover Letters.', pkrMin: 200, pkrMax: 800, discount: 60 }
+        ];
+
+        const projectsData = [
+            { category: 'website', img: 'https://zameer4.wordpress.com/wp-content/uploads/2025/10/file_2025-10-05_043021587405952784891.png', title: 'EasyAccess HYD', desc: 'E-commerce Storefront', tags: ['Netlify', 'CMS'], live: 'https://easyaccess-hyd.store', repo: 'https://github.com/zamir910' },
+            { category: 'website', img: 'https://zameer4.wordpress.com/wp-content/uploads/2025/10/file_2025-10-13_132906376480989448184.png', title: 'Indus Academy', desc: 'Edu Platform', tags: ['HTML', 'JS'], live: 'https://theindusacademy.online', repo: 'https://github.com/zamir910/the-indus-academy' },
+            { category: 'tool', img: 'https://zameer4.wordpress.com/wp-content/uploads/2025/10/file_2025-10-05_041558478950534718551.png', title: 'Result Portal', desc: 'Student Search Engine', tags: ['JS', 'PDF'], live: 'https://iphs-results.netlify.app/', repo: 'https://github.com/zamir910' },
+            { category: 'website', img: 'https://zameer4.wordpress.com/wp-content/uploads/2025/10/file_2025-10-05_048048936403512685074.png', title: 'Adorable Batteries v2', desc: 'Dark E-commerce UI', tags: ['HTML', 'CSS'], live: 'https://adorablebatteries-v2.netlify.app/', repo: 'https://github.com/zamir910' },
+            { category: 'website', img: 'https://zameer4.wordpress.com/wp-content/uploads/2025/10/file_2025-10-05_048196807762447696092.png', title: 'Adorable Batteries v1', desc: 'Minimal Store Concept', tags: ['HTML', 'CSS'], live: 'https://adorablebatteries.netlify.app/', repo: 'https://github.com/zamir910' },
+            { category: 'website', img: 'https://zameer4.wordpress.com/wp-content/uploads/2025/09/file_2025-09-27_182635342987560429393.png', title: 'Indus Public School', desc: 'School Website', tags: ['HTML', 'JS'], live: 'https://theiphs.netlify.app', repo: 'https://github.com/zamir910' },
+            { category: 'web-app', img: 'https://zameer4.wordpress.com/wp-content/uploads/2025/09/image_2025-09-09_194203721.png', title: 'Grammar Guide', desc: 'Learning Tool', tags: ['JS', 'API'], live: 'https://grammarguide.netlify.app', repo: 'https://github.com/zamir910' },
+            { category: 'web-app', img: 'https://zameer4.wordpress.com/wp-content/uploads/2025/07/image_2025-07-31_082531881.png', title: 'Mock Tests App', desc: 'Exam Simulation', tags: ['Responsive', 'JS'], live: 'https://mock-tests-by-zameer-abbas.netlify.app', repo: 'https://github.com/zamir910' },
+            { category: 'tool mobile-app', img: 'https://zameer4.wordpress.com/wp-content/uploads/2025/05/image-6.png', title: 'Adv Dictionary', desc: 'Offline Mobile Tool', tags: ['App Dev', 'JSON'], live: 'https://drive.google.com/file/d/1HCToQVO48_EyaG2KFA4TllGbpZS92yrY/view?usp=drivesdk', repo: 'https://github.com/zamir910' },
+            { category: 'web-app mobile-app', img: 'https://zameer4.wordpress.com/wp-content/uploads/2025/06/img-20250618-wa0008899400671222414872.jpg', title: 'WeatherZest', desc: 'Forecast App', tags: ['API', 'App Dev'], live: 'https://drive.google.com/file/d/1Xtbz5dG9TuNPKJHR9OWvtDQ8WHTmlhFR/view?usp=drive_link', repo: 'https://github.com/zamir910' },
+            { category: 'web-app', img: 'https://zameer4.wordpress.com/wp-content/uploads/2025/08/img-20250810-wa00114744252268467255988.jpg', title: 'OmniBooks', desc: 'Book Discovery', tags: ['API', 'React'], live: 'https://omnibooks.netlify.app', repo: 'https://github.com/zamir910' },
+            { category: 'web-app tool', img: 'https://zameer4.wordpress.com/wp-content/uploads/2025/06/image_2025-06-22_135505493.png', title: 'Attendance App', desc: 'Management System', tags: ['Chart.js', 'JS'], live: 'https://drive.google.com/file/d/1XHO-0Bw5RgiX0vzkiQHiXGfWZ6pcYrGH/view?usp=drive_link', repo: 'https://github.com/zamir910' }
+        ];
+
+        const techStack = [
+    // Web Development
+    { name: 'HTML5', icon: 'fab fa-html5', color: 'text-orange-500' },
+    { name: 'CSS3', icon: 'fab fa-css3-alt', color: 'text-blue-600' },
+    { name: 'Tailwind CSS', icon: 'fas fa-wind', color: 'text-teal-400' }, 
+    { name: 'BootStrap', icon: 'fab fa-bootstrap', color: 'text-purple-600' },
+    { name: 'JavaScript', icon: 'fab fa-js', color: 'text-yellow-400' },
+    { name: 'React', icon: 'fab fa-react', color: 'text-cyan-400' },
+    { name: 'Three.js', icon: 'fas fa-cube', color: 'text-gray-800' }, 
+    { name: 'WordPress', icon: 'fab fa-wordpress', color: 'text-blue-700' },
+    { name: 'SEO', icon: 'fas fa-search', color: 'text-green-600' },
+    
+    // Programming & DB
+    { name: 'SQL', icon: 'fas fa-database', color: 'text-blue-500' },
+    { name: 'C++', icon: 'fas fa-code', color: 'text-blue-800' }, 
+    { name: 'GitHub', icon: 'fab fa-github', color: 'text-gray-900' },
+    
+    // Design & Graphics
+    { name: 'Figma', icon: 'fab fa-figma', color: 'text-purple-500' },
+    { name: 'Photoshop', icon: 'fas fa-image', color: 'text-blue-900' }, 
+    { name: 'Illustrator', icon: 'fas fa-pen-nib', color: 'text-orange-700' }, 
+    { name: 'Canva', icon: 'fas fa-palette', color: 'text-teal-500' }, 
+    { name: 'PicsArt', icon: 'fas fa-magic', color: 'text-pink-500' }, 
+    { name: 'PixelLab', icon: 'fas fa-layer-group', color: 'text-indigo-500' }, 
+  ];
+
+    const certs = [
+            'Feelancing (Going On)', 'E-Commerce Management (Going On)', 'Certified Web Developer', 'Certified Python Developer', 'Graphic Designer', 
+            'Business English (C1)', 'Advance English (B2)', 'Intermediate English (B1)',
+            'Video Editing and Animations', 'Business Ethics', 'Intermediate SQL', 'Introduction to SQL',
+            'Word Processing', 'Leadership and Teams', 'Information Literacy'];
+
+
+        // --- 2. THREE.JS ENGINE (TECH EDITION) ---
+        let scene, camera, renderer, gridHelper, particles, floatingCubes = [];
+        let mouseX = 0, mouseY = 0;
+        let scrollY = 0;
+
+        function initThree() {
+            const canvas = document.getElementById('webgl-container');
+            
+            scene = new THREE.Scene();
+            // Darker fog for cyber look
+            scene.fog = new THREE.Fog(0x050511, 2, 20); 
+
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(0, 2, 8); // Elevated camera
+
+            renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            // Tech Lighting
+            const ambient = new THREE.AmbientLight(0x0f0c29, 1);
+            scene.add(ambient);
+            
+            const p1 = new THREE.PointLight(0x00d4ff, 2, 30);
+            p1.position.set(5, 5, 0);
+            scene.add(p1);
+
+            const p2 = new THREE.PointLight(0xff00cc, 2, 30);
+            p2.position.set(-5, 2, 0);
+            scene.add(p2);
+
+            // --- 1. Cyber Grid (Floor) ---
+            const gridSize = 60;
+            const gridDivisions = 40;
+            gridHelper = new THREE.GridHelper(gridSize, gridDivisions, 0x00d4ff, 0x1f1b40);
+            gridHelper.position.y = -2;
+            scene.add(gridHelper);
+
+            // --- 2. Data Particles (Floating Squares) ---
+            const partGeom = new THREE.BufferGeometry();
+            const pCount = 800;
+            const pPos = new Float32Array(pCount * 3);
+            
+            for(let i=0; i<pCount*3; i+=3) {
+                pPos[i] = (Math.random() - 0.5) * 40;   // X
+                pPos[i+1] = (Math.random() - 0.5) * 30; // Y
+                pPos[i+2] = (Math.random() - 0.5) * 40; // Z
+            }
+            partGeom.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+            
+            // Squares instead of circles for tech look
+            const partMat = new THREE.PointsMaterial({ 
+                size: 0.1, 
+                color: 0x00d4ff, 
+                transparent: true, 
+                opacity: 0.8,
+            });
+            particles = new THREE.Points(partGeom, partMat);
+            scene.add(particles);
+
+            // --- 3. Floating Tech Geometry (Cubes) ---
+            const cubeGeom = new THREE.BoxGeometry(0.5, 0.5, 0.5);
+            const cubeMatWire = new THREE.MeshBasicMaterial({ color: 0xff00cc, wireframe: true, transparent: true, opacity: 0.2 });
+            const cubeMatSolid = new THREE.MeshPhongMaterial({ color: 0x050511, shininess: 100, specular: 0x00d4ff, transparent: true, opacity: 0.7 });
+
+            for(let i=0; i<15; i++) {
+                // Mix of wireframe and solid cubes
+                const mat = Math.random() > 0.6 ? cubeMatSolid : cubeMatWire;
+                const mesh = new THREE.Mesh(cubeGeom, mat);
+                
+                // Position randomly
+                mesh.position.set(
+                    (Math.random() - 0.5) * 20,
+                    (Math.random() - 0.5) * 15,
+                    (Math.random() - 0.5) * 10
+                );
+                
+                // Random scale variation
+                const s = Math.random() * 1.5 + 0.5;
+                mesh.scale.set(s, s, s);
+
+                // Store rotation speed
+                mesh.userData = { 
+                    rotX: (Math.random()-0.5)*0.02, 
+                    rotY: (Math.random()-0.5)*0.02,
+                    floatSpeed: Math.random() * 0.01 + 0.005,
+                    yBase: mesh.position.y
+                };
+                
+                scene.add(mesh);
+                floatingCubes.push(mesh);
+            }
+
+            animate();
+            
+            // Cleanup Loader
+            setTimeout(() => {
+                document.getElementById('loader').style.opacity = '0';
+                setTimeout(() => document.getElementById('loader').style.display = 'none', 500);
+            }, 1000);
+        }
+
+        function animate(time) {
+            requestAnimationFrame(animate);
+            
+            // Scroll & Mouse Logic
+            const targetY = window.scrollY;
+            scrollY += (targetY - scrollY) * 0.05;
+
+            // --- Tech Animation Logic ---
+
+            // 1. Moving Grid (Infinite Horizon effect)
+            gridHelper.position.z = (time * 0.002) % 2; // Moves forward and loops
+            gridHelper.position.y = -2 + (scrollY * 0.001); // Subtle vertical parallax
+
+            // 2. Camera "Flight" (Smoother, more stable)
+            camera.position.z = 8 - (scrollY * 0.005); 
+            // Slight tilt based on mouse to look around the data field
+            camera.rotation.x = (mouseY * 0.1) - (scrollY * 0.0002);
+            camera.rotation.y = (mouseX * 0.1);
+
+            // 3. Floating Cubes Animation
+            floatingCubes.forEach((m, i) => {
+                m.rotation.x += m.userData.rotX;
+                m.rotation.y += m.userData.rotY;
+                // Bobbing up and down
+                m.position.y = m.userData.yBase + Math.sin(time * 0.001 + i) * 0.5;
+            });
+
+            // 4. Particle Field Rotation
+            particles.rotation.y = time * 0.0001;
+
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+        document.addEventListener('mousemove', e => {
+            mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+            mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+        });
+
+        // --- 3. UI LOGIC ---
+        
+        // Currency
+        let currentCurrency = 'PKR';
+        const rates = { PKR: 1, USD: 0.0036, INR: 0.30 };
+        const symbols = { PKR: 'Rs.', USD: '$', INR: '₹' };
+
+        function initUI() {
+            document.getElementById('year').textContent = new Date().getFullYear();
+            renderTechStack();
+            renderServices('PKR');
+            renderProjects('all');
+            renderCerts();
+
+            // Scroll To Top Logic
+            const scrollBtn = document.getElementById('scrollToTop');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 500) {
+                    scrollBtn.classList.remove('float-btn-exit');
+                    scrollBtn.classList.add('float-btn-enter');
+                } else {
+                    scrollBtn.classList.add('float-btn-exit');
+                    scrollBtn.classList.remove('float-btn-enter');
+                }
+            });
+            scrollBtn.addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+
+            // Filters
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', e => {
+                    document.querySelectorAll('.filter-btn').forEach(b => {
+                        b.classList.remove('bg-[#ff00cc]', 'border-[#ff00cc]');
+                        b.classList.add('border-gray-700', 'text-gray-300');
+                    });
+                    e.target.classList.remove('border-gray-700', 'text-gray-300');
+                    e.target.classList.add('bg-[#ff00cc]', 'border-[#ff00cc]', 'text-white');
+                    renderProjects(e.target.dataset.filter);
+                });
+            });
+
+            // Currency
+            document.querySelectorAll('.currency-btn').forEach(btn => {
+                btn.addEventListener('click', e => {
+                    document.querySelectorAll('.currency-btn').forEach(b => {
+                        b.classList.remove('bg-[#ff00cc]', 'text-white');
+                        b.classList.add('text-gray-400');
+                    });
+                    e.target.classList.remove('text-gray-400');
+                    e.target.classList.add('bg-[#ff00cc]', 'text-white');
+                    renderServices(e.target.dataset.currency);
+                });
+            });
+
+            // Nav Highlight
+            const sections = document.querySelectorAll('section');
+            const dots = document.querySelectorAll('.nav-dot');
+            window.addEventListener('scroll', () => {
+                let current = '';
+                sections.forEach(sec => {
+                    if (window.scrollY >= sec.offsetTop - 300) current = sec.getAttribute('id');
+                });
+                dots.forEach(dot => {
+                    dot.classList.remove('active');
+                    if (dot.getAttribute('href').includes(current)) dot.classList.add('active');
+                });
+            });
+
+            // Mobile Menu
+            const nav = document.getElementById('mobile-menu');
+            document.getElementById('mobile-toggle').onclick = () => nav.classList.remove('translate-x-full');
+            document.getElementById('close-menu').onclick = () => nav.classList.add('translate-x-full');
+            document.querySelectorAll('.mobile-link').forEach(l => l.onclick = () => nav.classList.add('translate-x-full'));
+        }
+
+        function renderTechStack() {
+            const container = document.getElementById('tech-stack-container');
+            container.innerHTML = techStack.map(t => `
+                <div class="glass-card w-24 h-24 flex flex-col justify-center items-center rounded-xl hover:bg-white/10 cursor-pointer">
+                    <i class="${t.icon} text-3xl mb-2 text-[#00d4ff]"></i>
+                    <span class="text-xs font-bold text-gray-300">${t.name}</span>
+                </div>
+            `).join('');
+        }
+
+        function renderServices(curr) {
+            currentCurrency = curr;
+            const container = document.getElementById('services-grid');
+            container.innerHTML = servicesData.map(s => {
+                const price = (s.pkrMin * rates[curr]).toLocaleString(undefined, { maximumFractionDigits: 0 });
+                return `
+                <div class="glass-card p-8 rounded-2xl group">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="w-12 h-12 bg-white/5 rounded-full flex items-center justify-center text-2xl text-[#ff00cc] group-hover:scale-110 transition-transform">
+                            <i class="fas ${s.icon}"></i>
+                        </div>
+                        ${s.discount ? `<span class="bg-[#ff00cc] text-white text-[10px] font-bold px-2 py-1 rounded">${s.discount}% OFF</span>` : ''}
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">${s.title}</h3>
+                    <p class="text-gray-400 text-sm mb-6 h-10 overflow-hidden">${s.desc}</p>
+                    <div class="flex justify-between items-end border-t border-white/10 pt-4">
+                        <div>
+                            <p class="text-[10px] text-gray-500 uppercase">STARTING FROM</p>
+                            <p class="text-lg font-bold text-white">${symbols[curr]} ${price}</p>
+                        </div>
+                        <button class="text-[#00d4ff] text-xs font-bold hover:text-white transition-colors" onclick="openModal('${s.id}')">DETAILS <i class="fas fa-arrow-right ml-1"></i></button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderProjects(filter) {
+            const container = document.getElementById('projects-grid');
+            const filtered = filter === 'all' ? projectsData : projectsData.filter(p => p.category.includes(filter));
+            
+            container.innerHTML = filtered.map(p => `
+                <div class="glass-card rounded-xl group hover:-translate-y-2 transition-transform duration-500">
+                    <div class="relative h-64 overflow-hidden">
+                        <div class="absolute inset-0 bg-black/40 group-hover:bg-transparent transition-all z-10"></div>
+                        <img src="${p.img}" alt="${p.title}" class="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-110">
+                    </div>
+                    <div class="p-6">
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            ${p.tags.map(t => `<span class="text-[10px] border border-[#ff00cc]/30 text-[#ff00cc] px-2 py-1 rounded uppercase tracking-wider">${t}</span>`).join('')}
+                        </div>
+                        <h3 class="text-2xl font-bold mb-2">${p.title}</h3>
+                        <p class="text-gray-400 text-sm mb-6">${p.desc}</p>
+                        <div class="flex gap-4">
+                            <a href="${p.live}" target="_blank" class="flex-1 text-center py-3 bg-white text-black text-xs font-bold rounded hover:bg-gray-200 transition-colors">VISIT SITE</a>
+                            <a href="${p.repo}" target="_blank" class="flex-1 text-center py-3 border border-white/20 text-white text-xs font-bold rounded hover:bg-white/10 transition-colors">CODE</a>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderCerts() {
+            document.getElementById('certs-container').innerHTML = certs.map(c => `
+                <div class="glass-card px-4 py-2 rounded-lg flex items-center gap-2 border border-white/10">
+                    <i class="fas fa-certificate text-[#00d4ff]"></i>
+                    <span class="text-xs font-bold text-gray-300">${c}</span>
+                </div>
+            `).join('');
+        }
+
+        // Modal Logic
+        const modal = document.getElementById('service-modal');
+        window.openModal = function(id) {
+            const s = servicesData.find(x => x.id === id);
+            const price = (s.pkrMin * rates[currentCurrency]).toLocaleString(undefined, { maximumFractionDigits: 0 });
+            
+            document.getElementById('modal-title').textContent = s.title;
+            document.getElementById('modal-desc').textContent = s.desc;
+            document.getElementById('modal-price').textContent = `${symbols[currentCurrency]} ${price}`;
+            document.getElementById('modal-whatsapp').href = `https://wa.me/923022438876?text=Hi, I'm interested in ${s.title}`;
+            
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                document.getElementById('modal-content').classList.remove('scale-95');
+            }, 10);
+        };
+
+        document.getElementById('modal-close').onclick = () => {
+            modal.classList.add('opacity-0');
+            document.getElementById('modal-content').classList.add('scale-95');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        };
+
+        // Init
+        window.onload = () => {
+            initThree();
+            initUI();
+        };
+
+    </script>
+</body>
+</html>
